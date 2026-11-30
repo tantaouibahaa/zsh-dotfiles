@@ -217,9 +217,10 @@ alias c='pbcopy'
 alias v='pbpaste'
 alias cv='pbpaste | pbcopy'
 
-alias chown='chown --preserve-root'
-alias chmod='chmod --preserve-root'
-alias chgrp='chgrp --preserve-root'
+# --preserve-root is a GNU/coreutils flag; macOS BSD chmod/chown/chgrp don't support it.
+# alias chown='chown --preserve-root'
+# alias chmod='chmod --preserve-root'
+# alias chgrp='chgrp --preserve-root'
 
 alias brave='open -a "Brave Browser"'
 alias finder='open .'
