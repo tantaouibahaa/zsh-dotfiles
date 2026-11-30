@@ -27,5 +27,40 @@ ${a}ghostty${e}
   cmd+shift+enter        zoom a split         ctrl+\`           quick terminal from anywhere
 
 ${a}nvim${e}  space and wait: everything is listed
+
+${d}the full manual:${e} manual   ${d}·${e}  manual <word>   ${d}·${e}  manual pdf
 "
+}
+
+# manual: the full guide (~/dotfiles/GUIDE.md, and GUIDE.pdf built from it)
+#   manual           read it here (q to quit, / to search)
+#   manual <word>    just the lines about <word>, with their section
+#   manual pdf       open the PDF
+#   manual build     rebuild the PDF after editing GUIDE.md
+manual() {
+  local md=$HOME/dotfiles/GUIDE.md pdf=$HOME/dotfiles/GUIDE.pdf
+  case $1 in
+    "") bat --style=plain --paging=always --language=md $md ;;
+    pdf) open -a Skim $pdf 2>/dev/null || open $pdf ;;
+    build) (cd $HOME/dotfiles && typst compile guide.typ GUIDE.pdf) && print -P "%F{8}built%f $pdf" ;;
+    *)
+      local hits
+      hits=$(awk -v q="${(L)*}" '
+        /^## / { sec = substr($0, 4); next }
+        /^\|[ -]*\|/ && /---/ { next }
+        tolower($0) ~ q {
+          line = $0
+          if (line ~ /^\|/) {
+            n = split(line, c, /\|/); left = c[2]; right = c[3]
+            for (i = 4; i < n; i++) right = right "|" c[i]
+            gsub(/^ +| +$/, "", left); gsub(/^ +| +$/, "", right); gsub(/`/, "", left); gsub(/`/, "", right)
+            if (left == "command" || left == "key" || left == "in pi") next
+            printf "\033[90m%-14s\033[0m \033[33m%-34s\033[0m %s\n", sec, left, right
+          } else if (line !~ /^#/) {
+            gsub(/`/, "", line); printf "\033[90m%-14s\033[0m %s\n", sec, line
+          }
+        }' $md)
+      [[ -n $hits ]] && print -r -- "$hits" || print "nothing about \"$*\" in the manual. try a shorter word, or: manual"
+      ;;
+  esac
 }
