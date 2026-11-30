@@ -46,7 +46,7 @@ manual() {
     *)
       local hits
       hits=$(awk -v q="${(L)*}" '
-        /^## / { sec = substr($0, 4); next }
+        /^## / { sec = substr($0, 4); sub(/,.*/, "", sec); sec = substr(sec, 1, 14); next }
         /^\|[ -]*\|/ && /---/ { next }
         tolower($0) ~ q {
           line = $0
