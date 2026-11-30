@@ -35,7 +35,8 @@ ff() {
     find . -type f -iname "*$1*"
 }
 
-fd() {
+# directories by name (named fdir so the real fd still works)
+fdir() {
     find . -type d -iname "*$1*"
 }
 
@@ -289,4 +290,3 @@ short() {
     curl -s "http://tinyurl.com/api-create.php?url=$1"
 }
 
-echo "Functions loaded - OK"
